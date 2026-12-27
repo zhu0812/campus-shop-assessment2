@@ -72,6 +72,11 @@ function recalculateOrder() {
     total = total + Number(row.dataset.price)
   })
   itemCount = rows.length
+  updateTotal()
+}
+
+// 3c. One place that shows the total, so the format only lives here
+function updateTotal() {
   totalText.textContent = total.toFixed(2)
 }
 
@@ -82,7 +87,7 @@ function clearOrder() {
 
   itemCount = 0;
 
-  totalText.textContent = "0.00";
+  updateTotal();
 
   orderList.textContent = "";
 
