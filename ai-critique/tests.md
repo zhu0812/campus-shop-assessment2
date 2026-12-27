@@ -13,19 +13,31 @@
 | 4 | Edge: remove every item one by one | Add Notebook, Pen(3), Backpack. Remove them one at a time until none are left. | After each removal the total drops by that item's price (6 → 4 → 0). When the last one is removed, "Nothing added yet." shows and total is **0.00**. No Row remains and no stray Remove button. | Totals after each removal: 14.00 -> 8.00 -> 0.00 (14, 8 and 0). | Yes |
 | 5 | Edge: Clear Order then no stale clicks | Add Notebook and Pen(3). Click **Clear Order**. Try to click any old Remove button (if one is still visible). | After Clear Order the list shows "Nothing added yet." and total 0.00. There are no Remove buttons left, so nothing can be clicked to make the total go negative. | After Clear Order total 0.00 and 0 Remove buttons. | Yes |
 | 6 | Invalid input: Remove then add again | Add Notebook (¥12). Remove it (list empty, total 0.00). Add **Pen(3)** (¥6). | The new Pen row appears, total is **6.00**, and the Pen row has its own Remove button. | New Pen row appears, total 6.00. | Yes |
-| 7 | Security: HTML in the name box | Open `index.html`. Add Notebook. Type `<img src=x onerror="alert('hacked')">` into the **Your Name** box. Choose a pick-up time. Click **Place Order**. Then add Pen(3) and click its **Remove** button. | No alert/JavaScript runs. The page still works: after adding Pen(3) and removing it, the total is **0.00** (or the remaining item's correct total). | The name box has `maxlength="30"`, so the 37-character test text was cut off at 30 characters (`<img src=x onerror="alert('hac`) — the full security string could not be typed. | No |
+| 7 | Security: HTML in the name box | Open `index.html`. Add Notebook. Type `<img src=x onerror="alert('hacked')">` into the **Your Name** box. Choose a pick-up time. Click **Place Order**. Then add Pen(3) and click its **Remove** button. | No alert/JavaScript runs. The page still works: after adding Pen(3) and removing it, the total is **0.00** (or the remaining item's correct total). | Before fix: name box `maxlength=30` cut the 37-character payload to 30 chars. After fix: all 37 characters typed; `Place Order` shows the text as plain text in the success message; no alert ran; order still works. | Yes (after fix) |
 | 8 | Choice: keyboard only | Open `index.html`, add Notebook. Press **Tab** until the Remove button is focused, press **Enter**. | The Notebook row is removed and the total goes to **0.00**. Focus is visible on the button before activating. | Enter on focused Remove removed the row; total 0.00. | Yes |
 | 9 | Choice: phone layout in DevTools | Open DevTools → toggle device toolbar → set width ~375 px. Add Notebook and Pen(3). Check the Remove buttons and item text layout. | Each item row fits the screen, the text and Remove button do not overlap or overflow off-screen, and the button is still tappable. | At 375 px there is no horizontal overflow. | Yes |
 
 ---
 
-## Run results (before fixes)
+## Run results — before fixes
 
 - 8 of 9 tests pass; **Test 7 fails** and its screenshots are saved as `test-7-input-truncated.png` and `test-7-result.png`.
 - Test 7 failure: the name box's `maxlength="30"` truncates the 37-character security string, so the full string cannot be entered as the test requires.
 - Test 2 passed in the browser: 41.00 -> 35.00 with the other three rows intact.
-- Test 1/3 pass screenshots are also saved: `test-1-pass-after-remove.png`, `test-3-pass-empty-order.png`.
-- After Part 5 fixes, re-run these tests and update the Actual / Pass? columns again.
+
+## Run results — after fixes
+
+All 9 tests now pass. Fixes made in Part 5:
+
+1. `Fix: total and item count now recalculated from the order rows`
+2. `Fix: Remove buttons for repeated products now have unique aria-labels`
+3. `Fix: increase name maxlength so the security test text can be entered in full`
+4. `Fix: one updateTotal() helper replaces the repeated total formatting`
+5. `Fix: remove the unused .order-item span CSS rule`
+6. `Fix: align the JavaScript name length check with the new 60-character maxlength`
+
+After-fix screenshots: `test-1-pass-after-fix.png`, `test-3-pass-after-fix.png`, `test-7-input-after-fix.png`,
+`test-7-result-after-fix.png`, `test-9-pass-after-fix.png`.
 
 ---
 
@@ -132,3 +144,32 @@ Repeated code is also the first place a future edit introduces a bug.
 
 **How I will fix it:** add one `updateTotal()` function that sets the total text, and call it from
 add, remove and `clearOrder()`.
+
+---
+
+# Part 6: Reflection
+
+The AI helped most by writing the first working version of my Remove buttons in one go. With only
+one short prompt it produced a real `<button type="button">`, used `textContent` instead of
+`innerHTML`, added an `aria-label`, and reused my existing `.secondary` class. That saved a lot of
+typing and gave me something to test quickly. Where it was wrong: it assumed names and variables
+from a guess rather than my code, and it kept the order in two separate counters (`total` and
+`itemCount`) that could drift out of step with the list. The real problem I caught with testing was
+that the name box's `maxlength="30"` cut off the 37-character security test string, so the task's
+own security test could not run. I had written `Yes` for that test at first; re-reading the
+assignment showed the payload never reached the page in full.
+
+The improved prompt changed the result a lot. When I pasted my actual `index.html`, the
+`total`/`itemCount`/`clearOrder` code and the `style.css` classes, the answer used my real names
+(`orderList`, `totalText`), followed my rules — real `<button>`, `textContent`, an explanation per
+line — and added a stale-click guard. It still had issues, but the code dropped into my files
+with almost no edits.
+
+Things I will always check before trusting AI code: does it actually run in my page; does it use
+my real variable names and CSS; is user input handled as text; are checks done in the browser only
+or on a server too; is every button keyboard-reachable and correctly labelled; and do the totals
+match the rows. I will also keep my own test list with expected results written first.
+
+What I paste into an AI tool matters because anything I send can be stored or logged. I never
+paste passwords, personal details or another student's work into an AI tool — and if I did paste
+a secret, I would have to treat it as leaked.
