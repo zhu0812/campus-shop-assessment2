@@ -1,7 +1,7 @@
 # CSE1IIT-BFSU 2026 — AI-Assisted Development and Critique (15%)
 
 **Feature: A. Remove buttons**
-**Repository link:** (replace with your GitHub/Gitee repository URL, e.g. https://github.com/zhu0812/campus-shop)
+**Repository link:** https://github.com/zhu0812/campus-shop-assessment2
 
 ---
 
