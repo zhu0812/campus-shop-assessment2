@@ -180,6 +180,3 @@ select{
   flex-shrink: 0;
 }
 
-.order-item span {
-  white-space: pre-line;
-}
