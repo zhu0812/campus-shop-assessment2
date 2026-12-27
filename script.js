@@ -30,6 +30,7 @@ if (itemCount === 0){
     // c. make a new list item, put the name and price in it,
 const listItem = document.createElement("li")
 listItem.className = "order-item"
+listItem.dataset.price = price
 
 const label = document.createElement("span")
 label.textContent = name + " ¥" + price.toFixed(2)
@@ -45,9 +46,7 @@ removeButton.addEventListener("click", function () {
     return
   }
   orderList.removeChild(listItem)
-  total = total - price
-  itemCount = itemCount - 1
-  totalText.textContent = total.toFixed(2)
+  recalculateOrder()
   if (itemCount === 0) {
     clearOrder()
   }
@@ -56,17 +55,25 @@ removeButton.addEventListener("click", function () {
 listItem.appendChild(removeButton)
     //    and add it to the end of the list
 orderList.appendChild(listItem)
-    // d. add the price to total, add 1 to itemCount,
-total = total + price
-itemCount = itemCount + 1
-    //    and show the new total on the page
-    totalText.textContent = total.toFixed(2)
+    // d. recalculate the total and count from the rows actually in the list
+    recalculateOrder()
 
  
 
   });
 
 });
+
+// 3b. The order rows are the source of truth: recount from them after every change
+function recalculateOrder() {
+  const rows = orderList.querySelectorAll("li.order-item")
+  total = 0
+  rows.forEach(function (row) {
+    total = total + Number(row.dataset.price)
+  })
+  itemCount = rows.length
+  totalText.textContent = total.toFixed(2)
+}
 
 // 4. Clear the order and start again
 function clearOrder() {
