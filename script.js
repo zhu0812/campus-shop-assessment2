@@ -123,8 +123,8 @@ if (name === ""  ||pickup === "") {
 
   // d. name too long?  (same pattern as b)
 
-if (name.length > 30) {
-    showMessage("Please use a name of 30 characters or fewer.","error")
+if (name.length > 60) {
+    showMessage("Please use a name of 60 characters or fewer.","error")
     return
   }
 
