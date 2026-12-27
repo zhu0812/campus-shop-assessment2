@@ -40,7 +40,7 @@ const removeButton = document.createElement("button")
 removeButton.type = "button"
 removeButton.className = "secondary remove"
 removeButton.textContent = "Remove"
-removeButton.setAttribute("aria-label", "Remove " + name)
+removeButton.setAttribute("aria-label", "Remove " + name + " (item " + (itemCount + 1) + ")")
 removeButton.addEventListener("click", function () {
   if (!listItem.parentNode) {
     return
